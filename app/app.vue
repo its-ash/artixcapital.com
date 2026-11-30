@@ -27,7 +27,7 @@ useJsonLd('ld-org', {
       image: { '@type': 'ImageObject', url: `${SITE_URL}/og/artix-capital.jpg?v=2`, width: 1200, height: 630 },
       email: EMAIL,
       telephone: PHONE.replace(/\s/g, ''),
-      sameAs: ['https://artixglobal.com/', 'https://prop.itsash.in/'],
+      sameAs: ['https://artixglobal.com/', 'https://artixfunded.com/'],
       identifier: { '@type': 'PropertyValue', name: 'Saint Lucia IBC registration number', value: REG_NO },
       address: {
         '@type': 'PostalAddress',
