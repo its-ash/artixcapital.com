@@ -12,8 +12,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   runtimeConfig: {
     public: {
-      maildockFormEndpoint: 'https://api.mail.fxopspro.com/v1/forms/mdf_vxisqa8xwvwa3gye2c3gt48xp79g6et2',
-      maildockContactFormEndpoint: 'https://api.mail.fxopspro.com/v1/forms/mdf_vtehmjuybo5cbd7sriqhbteoir6aj259'
+      leadsEndpoint: 'https://leads.fxopspro.com/api/v1/ingest',
+      leadsFormKey: 'frm_live_yCtVWN4m_rIDLdfOCfuihJcZcNjYY-t3'
     }
   },
   modules: ['@nuxt/fonts'],

@@ -62,8 +62,11 @@ const ACCOUNT_IDS = new Set<string>(ACCOUNT_OPTIONS.map(a => a.id))
 const PRIVACY_HREF = POLICIES.find(p => p.label === 'Privacy Policy')?.href ?? '/files/Privacy-Policy.pdf'
 const RISK_HREF = POLICIES.find(p => p.label === 'Risk Disclosure')?.href ?? '/files/Risk-Disclosure-Policy.pdf'
 
+const FORM_NAME = 'signup'
 const route = useRoute()
-const endpoint = computed(() => String(useRuntimeConfig().public.maildockFormEndpoint || '').trim())
+const runtimeConfig = useRuntimeConfig()
+const endpoint = computed(() => String(runtimeConfig.public.leadsEndpoint || '').trim())
+const formKey = computed(() => String(runtimeConfig.public.leadsFormKey || '').trim())
 
 const form = reactive({
   account: 'core' as AccountId,
@@ -198,22 +201,17 @@ onMounted(syncQuery)
 watch(() => route.query, syncQuery)
 onBeforeUnmount(() => clearTimeout(announceTimer))
 
-const postPayload = async (url: string, payload: Record<string, string>) => {
-  let res = await fetch(url, {
+const postPayload = async (url: string, key: string, payload: Record<string, string>) => {
+  return fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Form-Key': key
+    },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(15000)
   })
-  if (res.status === 415) {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: new URLSearchParams(payload),
-      signal: AbortSignal.timeout(15000)
-    })
-  }
-  return res
 }
 
 const submit = async () => {
@@ -242,7 +240,7 @@ const submit = async () => {
     return
   }
 
-  if (!endpoint.value) {
+  if (!endpoint.value || !formKey.value) {
     status.value = 'error'
     submitError.value = `Account registration is temporarily unavailable. Email ${EMAIL} for direct onboarding.`
     return
@@ -252,6 +250,7 @@ const submit = async () => {
   const applicantName = form.name.trim()
   const applicantEmail = form.email.trim()
   const payload: Record<string, string> = {
+    _form_name: FORM_NAME,
     name: applicantName,
     email: applicantEmail,
     phone: form.phone.trim(),
@@ -263,14 +262,10 @@ const submit = async () => {
   if (form.notes.trim()) payload.notes = form.notes.trim()
 
   try {
-    const res = await postPayload(endpoint.value, payload)
-    if (!res.ok) {
-      let msg = ''
-      try {
-        const data = await res.json() as { error?: string; message?: string }
-        msg = data.error || data.message || ''
-      } catch {}
-      throw new Error(msg || `HTTP ${res.status}`)
+    const res = await postPayload(endpoint.value, formKey.value, payload)
+    const data = await res.json().catch(() => null) as { ok?: boolean; error?: string; message?: string } | null
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || data?.message || `HTTP ${res.status}`)
     }
     submitted.value = {
       name: applicantName,
@@ -323,7 +318,7 @@ const resetForm = () => {
       <p class="mt-3 max-w-[54ch] text-base leading-relaxed text-muted">
         Thank you, <strong class="font-medium text-fg">{{ submitted.name }}</strong>. Our onboarding desk received your
         <strong class="font-medium text-fg">{{ submitted.account }}</strong> application for
-        <strong class="font-medium text-fg">{{ submitted.platform }}</strong> and sent a confirmation email to
+        <strong class="font-medium text-fg">{{ submitted.platform }}</strong> and will follow up at
         <span class="font-mono text-fg">{{ submitted.email }}</span>.
       </p>
 
@@ -372,6 +367,8 @@ const resetForm = () => {
         </a>
       </div>
 
+      <input type="hidden" name="_form_key" :value="formKey" />
+      <input type="hidden" name="_form_name" :value="FORM_NAME" />
       <input type="hidden" name="subject" :value="mailSubject" />
 
       <fieldset>
@@ -597,7 +594,7 @@ const resetForm = () => {
 
       <div class="sr-only" aria-hidden="true">
         <label for="signup-company-url">Company website</label>
-        <input id="signup-company-url" v-model="honeypot" type="text" tabindex="-1" autocomplete="off" />
+        <input id="signup-company-url" v-model="honeypot" name="_hp" type="text" tabindex="-1" autocomplete="off" />
       </div>
 
       <div class="flex flex-col gap-2">

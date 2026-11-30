@@ -26,8 +26,11 @@ const TOPICS: { id: TopicId; label: string }[] = [
 ]
 const TOPIC_IDS = new Set<string>(TOPICS.map(t => t.id))
 
+const FORM_NAME = 'contact'
 const route = useRoute()
-const endpoint = computed(() => String(useRuntimeConfig().public.maildockContactFormEndpoint || '').trim())
+const runtimeConfig = useRuntimeConfig()
+const endpoint = computed(() => String(runtimeConfig.public.leadsEndpoint || '').trim())
+const formKey = computed(() => String(runtimeConfig.public.leadsFormKey || '').trim())
 
 const form = reactive({
   topic: 'general' as TopicId,
@@ -135,22 +138,17 @@ onMounted(syncQuery)
 watch(() => route.query.topic, syncQuery)
 onBeforeUnmount(() => clearTimeout(announceTimer))
 
-const postPayload = async (url: string, payload: Record<string, string>) => {
-  let res = await fetch(url, {
+const postPayload = async (url: string, key: string, payload: Record<string, string>) => {
+  return fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Form-Key': key
+    },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(15000)
   })
-  if (res.status === 415) {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: new URLSearchParams(payload),
-      signal: AbortSignal.timeout(15000)
-    })
-  }
-  return res
 }
 
 const submit = async () => {
@@ -177,7 +175,7 @@ const submit = async () => {
     return
   }
 
-  if (!endpoint.value) {
+  if (!endpoint.value || !formKey.value) {
     status.value = 'error'
     submitError.value = `The contact form is temporarily unavailable. Email ${EMAIL} directly.`
     return
@@ -185,6 +183,7 @@ const submit = async () => {
 
   status.value = 'sending'
   const payload: Record<string, string> = {
+    _form_name: FORM_NAME,
     name: senderName,
     email: senderEmail,
     topic: activeTopic.value.label,
@@ -194,14 +193,10 @@ const submit = async () => {
   if (form.phone.trim()) payload.phone = form.phone.trim()
 
   try {
-    const res = await postPayload(endpoint.value, payload)
-    if (!res.ok) {
-      let msg = ''
-      try {
-        const data = await res.json() as { error?: string; message?: string }
-        msg = data.error || data.message || ''
-      } catch {}
-      throw new Error(msg || `HTTP ${res.status}`)
+    const res = await postPayload(endpoint.value, formKey.value, payload)
+    const data = await res.json().catch(() => null) as { ok?: boolean; error?: string; message?: string } | null
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || data?.message || `HTTP ${res.status}`)
     }
     submitted.value = { name: senderName, email: senderEmail, topic: activeTopic.value.label }
     status.value = 'sent'
@@ -246,7 +241,7 @@ const resetForm = () => {
       </h3>
       <p class="mt-3 max-w-[54ch] text-base leading-relaxed text-muted">
         Thank you, <strong class="font-medium text-fg">{{ submitted.name }}</strong>. Our desk received your
-        <strong class="font-medium text-fg">{{ submitted.topic }}</strong> enquiry and sent a confirmation email to
+        <strong class="font-medium text-fg">{{ submitted.topic }}</strong> enquiry and will reply to
         <span class="font-mono text-fg">{{ submitted.email }}</span>.
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
@@ -274,6 +269,8 @@ const resetForm = () => {
         <p class="mt-1 text-sm text-muted">Fields marked <span class="text-accent-soft" aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
       </div>
 
+      <input type="hidden" name="_form_key" :value="formKey" />
+      <input type="hidden" name="_form_name" :value="FORM_NAME" />
       <input type="hidden" name="subject" :value="mailSubject" />
 
       <fieldset>
@@ -423,7 +420,7 @@ const resetForm = () => {
 
       <div class="sr-only" aria-hidden="true">
         <label for="contact-company-url">Company website</label>
-        <input id="contact-company-url" v-model="honeypot" type="text" tabindex="-1" autocomplete="off" />
+        <input id="contact-company-url" v-model="honeypot" name="_hp" type="text" tabindex="-1" autocomplete="off" />
       </div>
 
       <div v-if="status === 'error' && submitError" role="alert" class="flex flex-col gap-2 rounded-xl border border-[color-mix(in_oklab,var(--color-down)_45%,transparent)] bg-[color-mix(in_oklab,var(--color-down)_10%,var(--color-canvas))] p-4 text-sm text-fg">
