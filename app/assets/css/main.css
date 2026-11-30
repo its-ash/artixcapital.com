@@ -196,17 +196,6 @@
     -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat;
   }
 
-  .faq details::details-content {
-    block-size: 0; overflow-y: clip; opacity: 0;
-    transition: block-size 300ms var(--ease-out-strong), opacity 240ms ease, content-visibility 300ms allow-discrete;
-  }
-  .faq details[open]::details-content { block-size: auto; opacity: 1; }
-  .faq { interpolate-size: allow-keywords; }
-  .faq summary { list-style: none; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq details .faq-icon { transition: transform 260ms var(--ease-out-strong); }
-  .faq details[open] .faq-icon { transform: rotate(45deg); }
-
   .card {
     --mx: 50%; --my: 0%;
     position: relative; isolation: isolate; overflow: hidden;

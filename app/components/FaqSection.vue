@@ -5,7 +5,7 @@ useFaqLd(ITEMS)
 </script>
 
 <template>
-  <section id="faq" class="cv-auto wrap" style="--cv-h: 620px" aria-labelledby="faq-title">
+  <section id="faq" class="wrap" aria-labelledby="faq-title">
     <div class="section-rule grid gap-8 py-12 md:py-16 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <h2 id="faq-title" class="h-section text-3xl sm:text-4xl md:text-5xl">Questions, answered.</h2>

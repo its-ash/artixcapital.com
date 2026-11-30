@@ -72,6 +72,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'Partners',
     items: [
+      { label: 'Artix Prime', href: page('artix-prime'), desc: 'Institutional liquidity & Prime-of-Prime', icon: PhCrown },
       { label: 'Introducing Broker', href: page('introducing-broker'), desc: 'Earn by referring clients', icon: PhHandshake },
       { label: 'White Label', href: page('white-label-solution'), desc: 'Launch your own brokerage', icon: PhRocketLaunch }
     ]

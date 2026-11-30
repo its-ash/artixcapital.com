@@ -28,7 +28,8 @@ const POSES = {
   about: { src: '/images/mascot/about.webp', w: 586, h: 903, alt: 'Artix Capital polar bear standing proudly beside the Artix emblem' },
   contact: { src: '/images/mascot/contact.webp', w: 728, h: 924, alt: 'Artix Capital polar bear wearing a support headset and waving warmly' },
   promotion: { src: '/images/mascot/promotion.webp', w: 598, h: 904, alt: 'Artix Capital polar bear holding a holographic cashback gift box' },
-  pdf: { src: '/images/mascot/pdf.webp', w: 702, h: 891, alt: 'Artix Capital polar bear holding a holographic verified document' }
+  pdf: { src: '/images/mascot/pdf.webp', w: 702, h: 891, alt: 'Artix Capital polar bear holding a holographic verified document' },
+  prime: { src: '/images/mascot/prime.webp', w: 574, h: 910, alt: 'Artix Prime Optimus Prime-inspired armored polar bear mascot' }
 } as const
 
 export type CapitalMascotPose = keyof typeof POSES

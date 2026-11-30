@@ -56,6 +56,7 @@ Canonical brand mascot specification for **Artix Capital** (`artixcapital.com`),
 | `contact` | `mascot/contact.webp` | `728 × 924` | `contact-us.vue` |
 | `promotion` | `mascot/promotion.webp` | `598 × 904` | `promotion/index.vue`, `promotion/[id].vue` |
 | `pdf` | `mascot/pdf.webp` | `702 × 891` | `generate-pdf.vue` |
+| `prime` | `mascot/prime.webp` | `574 × 910` | `artix-prime.vue` — Optimus Prime-inspired armored commander |
 
 ## Wiring
 - **Component**: `app/components/BearMascot.vue` (`pose?: CapitalMascotPose`)
