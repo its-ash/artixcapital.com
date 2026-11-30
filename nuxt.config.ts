@@ -10,6 +10,12 @@ const DESC = 'Trade forex, stocks, indices, commodities, futures and crypto from
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
   devtools: { enabled: false },
+  runtimeConfig: {
+    public: {
+      maildockFormEndpoint: 'https://api.mail.fxopspro.com/v1/forms/mdf_vxisqa8xwvwa3gye2c3gt48xp79g6et2',
+      maildockContactFormEndpoint: 'https://api.mail.fxopspro.com/v1/forms/mdf_vtehmjuybo5cbd7sriqhbteoir6aj259'
+    }
+  },
   modules: ['@nuxt/fonts'],
   css: ['~/assets/css/main.css'],
   devServer: { cors: { origin: '*' } },

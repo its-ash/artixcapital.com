@@ -30,10 +30,10 @@ useMotion(root, ({ motion }) => {
       <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <h2 id="cta-band" class="h-section max-w-2xl text-balance text-3xl sm:text-4xl md:text-5xl">{{ title }}</h2>
         <div class="flex flex-wrap gap-3">
-          <a v-magnetic="0.25" :href="SIGNUP" class="btn btn-primary h-12 px-7">
+          <NuxtLink v-magnetic="0.25" :to="SIGNUP" class="btn btn-primary h-12 px-7">
             Open account
             <span class="btn-icon" aria-hidden="true"><PhArrowRight :size="18" weight="bold" /><PhArrowRight :size="18" weight="bold" /></span>
-          </a>
+          </NuxtLink>
           <NuxtLink v-if="demo" to="/artix-demo-account/" class="btn btn-ghost h-12 px-7">Try demo</NuxtLink>
         </div>
       </div>

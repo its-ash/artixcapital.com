@@ -38,10 +38,10 @@ useMotion(root, ({ motion }) => {
         <div class="lg:sticky lg:top-24">
           <h2 id="steps-title" class="h-section max-w-md text-3xl sm:text-4xl md:text-5xl">From sign-up to first trade in three steps.</h2>
           <p class="mt-3 max-w-sm text-base leading-relaxed text-muted md:text-lg">Open, verify and fund from one client area. Your account is ready on MetaTrader 5 and nTrader once checks clear.</p>
-          <a v-magnetic="0.2" :href="SIGNUP" class="btn btn-primary mt-6 h-12 px-7">
+          <NuxtLink v-magnetic="0.2" :to="SIGNUP" class="btn btn-primary mt-6 h-12 px-7">
             Open account
             <span class="btn-icon" aria-hidden="true"><PhArrowRight :size="18" weight="bold" /><PhArrowRight :size="18" weight="bold" /></span>
-          </a>
+          </NuxtLink>
           <div class="st-bear relative mx-auto mt-6 hidden h-56 w-48 lg:mx-0 lg:block" aria-hidden="true">
             <BearMascot
               v-for="(s, i) in ITEMS"

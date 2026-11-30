@@ -35,7 +35,7 @@ const faqs = [
       lead="Raw pricing for experienced, active traders: zero spreads on FX and metals and one visible commission per lot."
       mascot="edge"
     >
-      <a :href="SIGNUP" class="btn btn-primary h-13 px-7">Open account</a>
+      <NuxtLink :to="`${SIGNUP}?account=edge`" class="btn btn-primary h-13 px-7">Open account</NuxtLink>
       <NuxtLink to="/artix-core/" class="btn btn-ghost h-13 px-7">Compare with Core</NuxtLink>
       <template #below>
         <PageStats :items="scalars" />

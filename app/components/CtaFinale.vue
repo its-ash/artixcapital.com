@@ -29,10 +29,10 @@ useMotion(root, ({ motion }) => {
         Trade capital markets <span class="cta-title-grad grad-text-cta">with conviction.</span>
       </h2>
       <div class="cta-btn mt-12 flex justify-center">
-        <a v-magnetic="0.45" :href="SIGNUP" class="btn btn-primary h-16 px-10 text-lg">
+        <NuxtLink v-magnetic="0.45" :to="SIGNUP" class="btn btn-primary h-16 px-10 text-lg">
           Open account
           <span class="btn-icon" aria-hidden="true"><PhArrowRight :size="20" weight="bold" /><PhArrowRight :size="20" weight="bold" /></span>
-        </a>
+        </NuxtLink>
       </div>
     </div>
   </section>

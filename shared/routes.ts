@@ -6,5 +6,5 @@ export const SLUGS = [
   'ntrader-for-windows', 'ntrader-for-mobile', 'meta-trader-5',
   'introducing-broker', 'white-label-solution', 'artix-prime',
   'economic-calendar', 'spread-table', 'expiry-dates-of-futures-contracts',
-  'about', 'contact-us'
+  'about', 'contact-us', 'signup'
 ]

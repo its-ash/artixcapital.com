@@ -40,7 +40,7 @@ const full = [
       lead="Premium trading conditions for professionals: zero spreads, priority liquidity and the lowest per-lot cost on the roster, with a dedicated service lane."
       mascot="elite"
     >
-      <a :href="SIGNUP" class="btn btn-primary h-13 px-7">Open account</a>
+      <NuxtLink :to="`${SIGNUP}?account=elite`" class="btn btn-primary h-13 px-7">Open account</NuxtLink>
       <NuxtLink to="/artix-coverage-account/" class="btn btn-ghost h-13 px-7">Institutional tier</NuxtLink>
       <template #aside>
         <ol class="grid gap-2" aria-label="Account tiers from institutional to retail">

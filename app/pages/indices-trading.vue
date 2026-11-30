@@ -33,7 +33,7 @@ const faqs = [
       lead="An index is hundreds of companies in a single number. With index CFDs you trade the direction of entire economies, long or short, without buying a single share."
       mascot="indices"
     >
-      <a :href="SIGNUP" class="btn btn-primary h-13 px-7">Open account</a>
+      <NuxtLink :to="SIGNUP" class="btn btn-primary h-13 px-7">Open account</NuxtLink>
       <template #aside>
         <Mql5Widget type="chart" :symbols="['US500']" :height="320" />
       </template>

@@ -22,8 +22,7 @@ const ENTITY = [
 const email = ref('')
 const toTop = () => scrollTo({ top: 0, behavior: 'smooth' })
 const onStart = () => {
-  const url = email.value ? `${SIGNUP}?email=${encodeURIComponent(email.value)}` : SIGNUP
-  window.open(url, '_blank', 'noopener,noreferrer')
+  navigateTo(email.value ? { path: SIGNUP, query: { email: email.value } } : SIGNUP)
 }
 </script>
 

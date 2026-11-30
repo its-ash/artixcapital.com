@@ -31,8 +31,8 @@ const channels = [
       lead="No bots, no ticket maze. Questions about accounts, verification, payments or trading conditions get direct answers from the desk, through every session."
       mascot="contact"
     >
-      <a :href="`mailto:${EMAIL}`" class="btn btn-primary h-13 px-7">
-        Email the desk
+      <a href="#ct-form" class="btn btn-primary h-13 px-7">
+        Send a message
         <span class="btn-icon" aria-hidden="true"><PhArrowRight :size="18" weight="bold" /><PhArrowRight :size="18" weight="bold" /></span>
       </a>
       <a :href="`tel:${tel(PHONE)}`" class="btn btn-ghost h-13 px-7">Call now</a>
@@ -50,8 +50,23 @@ const channels = [
       </template>
     </PageHero>
 
-    <PageSection id="ct-card" title="Most questions resolve on first contact">
-      <PageFeatures :items="topics" :cols="2" />
+    <PageSection id="ct-form" title="Send a message" lead="Write directly to the support desk. Every enquiry goes straight to our team with a confirmation copy to your inbox.">
+      <div class="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div class="lg:col-span-8">
+          <ContactForm />
+        </div>
+        <aside class="grid gap-4 lg:sticky lg:top-24 lg:col-span-4">
+          <div class="surface-lux rounded-2xl p-6">
+            <h3 class="text-base font-semibold tracking-tight text-fg">Most questions resolve on first contact</h3>
+            <ul class="mt-4 grid gap-3.5">
+              <li v-for="[t, d] in topics" :key="t">
+                <p class="text-sm font-medium text-fg">{{ t }}</p>
+                <p class="mt-0.5 text-xs leading-relaxed text-muted">{{ d }}</p>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </PageSection>
   </main>
 </template>

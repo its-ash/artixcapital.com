@@ -49,7 +49,7 @@ const downloadTerms = async () => {
       :lead="promo.lead"
       mascot="promotion"
     >
-      <a :href="SIGNUP" class="btn btn-primary h-13 px-7">Open account</a>
+      <NuxtLink :to="SIGNUP" class="btn btn-primary h-13 px-7">Open account</NuxtLink>
       <button type="button" class="btn btn-ghost h-13 px-7" :disabled="busy" @click="downloadTerms">{{ busy ? 'Creating PDF…' : 'Download terms (PDF)' }}</button>
       <template #aside>
         <div class="promo-card relative overflow-hidden rounded-2xl border border-line bg-surface p-6 md:p-8">

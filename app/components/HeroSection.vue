@@ -123,10 +123,10 @@ useMotion(root, ({ motion, desktop }) => {
           </p>
         </div>
         <div class="pointer-events-auto mt-auto flex flex-wrap items-center gap-3 pt-6 md:mt-8 md:pt-0">
-          <a v-magnetic="0.2" :href="SIGNUP" class="h-cta btn btn-primary h-11 flex-1 px-6 text-sm sm:h-12 sm:flex-none sm:px-7 sm:text-base">
+          <NuxtLink v-magnetic="0.2" :to="SIGNUP" class="h-cta btn btn-primary h-11 flex-1 px-6 text-sm sm:h-12 sm:flex-none sm:px-7 sm:text-base">
             Open account
             <span class="btn-icon" aria-hidden="true"><PhArrowRight :size="18" weight="bold" /><PhArrowRight :size="18" weight="bold" /></span>
-          </a>
+          </NuxtLink>
           <NuxtLink to="/artix-demo-account/" class="h-cta btn btn-ghost h-11 flex-1 px-5 text-sm sm:h-12 sm:flex-none sm:px-6 sm:text-base">Try demo</NuxtLink>
         </div>
       </div>

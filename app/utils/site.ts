@@ -13,7 +13,7 @@ import {
 
 export const SITE = 'https://artixcapital.com'
 export const PORTAL = 'https://my.artixcapital.com'
-export const SIGNUP = `${PORTAL}/#/client/signup`
+export const SIGNUP = '/signup/'
 export const LOGIN = `${PORTAL}/#/login`
 export const PHONE = '+44 7822 018441'
 export const EMAIL = 'support@artixcapital.com'

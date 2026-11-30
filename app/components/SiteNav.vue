@@ -140,7 +140,7 @@ useMotion(root, ({ motion }) => {
 
         <div class="flex shrink-0 items-center gap-2">
           <a :href="LOGIN" class="sf-link nav-item hidden h-9 items-center rounded-full px-3.5 text-sm font-medium tracking-[-0.01em] text-fg/80 transition-colors hover:bg-white/5 hover:text-fg xl:inline-flex">Log in</a>
-          <a :href="SIGNUP" class="nav-item btn btn-primary h-9 px-5 text-sm">Open account</a>
+          <NuxtLink :to="SIGNUP" class="nav-item btn btn-primary h-9 px-5 text-sm">Open account</NuxtLink>
           <button
             ref="burger"
             type="button"
@@ -207,7 +207,7 @@ useMotion(root, ({ motion }) => {
 
       <div class="d-cta wrap grid shrink-0 grid-cols-2 gap-3 border-t border-line py-4">
         <a :href="LOGIN" class="btn btn-ghost h-12 px-4 text-sm">Log in</a>
-        <a :href="SIGNUP" class="btn btn-primary h-12 px-4 text-sm">Open account</a>
+        <NuxtLink :to="SIGNUP" class="btn btn-primary h-12 px-4 text-sm" @click="setMenu(false)">Open account</NuxtLink>
       </div>
     </div>
   </header>

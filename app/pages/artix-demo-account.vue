@@ -27,7 +27,7 @@ const compare = [
       center
       mascot="demo"
     >
-      <a :href="`${PORTAL}/`" class="btn btn-primary h-14 px-8 text-base">Try demo</a>
+      <NuxtLink :to="`${SIGNUP}?account=demo`" class="btn btn-primary h-14 px-8 text-base">Try demo</NuxtLink>
       <template #below>
         <p class="text-sm text-muted">Free. No payment details.</p>
       </template>
