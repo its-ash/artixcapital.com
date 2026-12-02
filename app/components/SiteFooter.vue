@@ -19,10 +19,24 @@ const ENTITY = [
   { k: 'Type', v: 'International Business Company (IBC)' }
 ]
 
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,24}$/
 const email = ref('')
+const emailError = ref('')
 const toTop = () => scrollTo({ top: 0, behavior: 'smooth' })
+const isValidEmail = (v: string) => {
+  if (v.length > 254 || !EMAIL_RE.test(v)) return false
+  const local = v.slice(0, v.indexOf('@'))
+  return local.length <= 64 && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
+}
 const onStart = () => {
-  navigateTo(email.value ? { path: SIGNUP, query: { email: email.value } } : SIGNUP)
+  const v = email.value.trim()
+  if (!v || !isValidEmail(v)) {
+    emailError.value = 'Enter a valid email address.'
+    document.getElementById('ft-email')?.focus()
+    return
+  }
+  emailError.value = ''
+  navigateTo({ path: SIGNUP, query: { email: v } })
 }
 </script>
 
@@ -81,15 +95,20 @@ const onStart = () => {
             <div class="flex flex-col justify-end">
               <p class="text-xs text-muted">Markets move fast.</p>
               <p class="mt-1 text-base font-semibold tracking-[-0.015em] text-fg">Stay ahead with Artix Capital.</p>
-              <form class="mt-3.5 flex flex-col gap-2 sm:flex-row" @submit.prevent="onStart">
+              <form class="mt-3.5 flex flex-col gap-2 sm:flex-row" novalidate @submit.prevent="onStart">
                 <label for="ft-email" class="sr-only">Email address</label>
                 <input
                   id="ft-email"
                   v-model.trim="email"
                   type="email"
                   autocomplete="email"
+                  maxlength="254"
+                  required
+                  :aria-invalid="emailError ? 'true' : 'false'"
+                  :aria-describedby="emailError ? 'ft-email-err' : undefined"
                   placeholder="Enter email address"
-                  class="h-10 min-w-0 flex-1 rounded-xl border border-line-strong bg-canvas px-3.5 text-sm text-fg placeholder:text-muted transition-colors focus:border-accent focus:outline-none"
+                  class="h-10 min-w-0 flex-1 rounded-xl border border-line-strong bg-canvas px-3.5 text-sm text-fg placeholder:text-muted transition-colors focus:border-accent focus:outline-none aria-[invalid=true]:border-down"
+                  @input="emailError = ''"
                 />
                 <button
                   type="submit"
@@ -98,6 +117,7 @@ const onStart = () => {
                   Start Trading
                 </button>
               </form>
+              <p v-if="emailError" id="ft-email-err" class="mt-1.5 text-xs text-down">{{ emailError }}</p>
             </div>
           </div>
 

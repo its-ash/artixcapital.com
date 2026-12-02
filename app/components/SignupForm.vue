@@ -16,9 +16,25 @@ type PlatformId = 'MetaTrader 5' | 'nTrader'
 type Field = 'name' | 'email' | 'phone' | 'country' | 'notes' | 'consent'
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const NAME_RE = /^[\p{L}][\p{L}\s'’.-]*$/u
+const COUNTRY_RE = /^[\p{L}][\p{L}\s'’.,()-]*$/u
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,24}$/
 const PHONE_RE = /^\+?[\d\s().-]{7,24}$/
 const CONTROL_RE = /[\p{C}]/u
+const URL_RE = /(?:https?:\/\/|www\.)/i
+const REPEAT_RE = /(.)\1{4,}/u
+
+const isValidEmail = (v: string) => {
+  if (v.length > 254 || CONTROL_RE.test(v) || !EMAIL_RE.test(v)) return false
+  const local = v.slice(0, v.indexOf('@'))
+  return local.length <= 64 && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
+}
+
+const isValidPhone = (v: string) => {
+  if (!PHONE_RE.test(v)) return false
+  const digits = v.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15 && !/^(\d)\1+$/.test(digits)
+}
 
 const PLATFORMS: { id: PlatformId; label: string; desc: string; icon: Component }[] = [
   { id: 'MetaTrader 5', label: 'MetaTrader 5', desc: 'Desktop, web & mobile', icon: BrandMetaTrader },
@@ -114,33 +130,43 @@ const validateField = (k: Field): string => {
     const v = form.name.trim()
     if (v.length < 2) return 'Enter your full name.'
     if (v.length > 100) return 'Use 100 characters or fewer.'
-    if (CONTROL_RE.test(v)) return 'Remove unsupported characters from your name.'
+    if (CONTROL_RE.test(v) || !NAME_RE.test(v) || (v.match(/\p{L}/gu)?.length ?? 0) < 2 || REPEAT_RE.test(v)) {
+      return 'Enter a valid full name using letters only.'
+    }
     return ''
   }
   if (k === 'email') {
     const v = form.email.trim()
     if (!v) return 'Enter your email address.'
-    if (v.length > 254 || !EMAIL_RE.test(v)) return 'Enter an email address in the format you@example.com.'
+    if (!isValidEmail(v)) return 'Enter an email address in the format you@example.com.'
     return ''
   }
   if (k === 'phone') {
     const v = form.phone.trim()
     if (!v) return 'Enter your phone number.'
-    const digits = v.replace(/\D/g, '').length
-    if (!PHONE_RE.test(v) || digits < 7 || digits > 15) return 'Enter a valid phone number including country code.'
+    if (!isValidPhone(v)) return 'Enter a valid phone number including country code.'
     return ''
   }
   if (k === 'country') {
     const v = form.country.trim()
     if (v.length < 2) return 'Enter your country of residence.'
     if (v.length > 80) return 'Use 80 characters or fewer.'
+    if (CONTROL_RE.test(v) || !COUNTRY_RE.test(v) || (v.match(/\p{L}/gu)?.length ?? 0) < 2) {
+      return 'Enter a valid country name.'
+    }
     if (RESTRICTED_TERMS.has(normalizeCountry(v))) {
       return `Artix Capital Ltd does not offer services to residents of ${RESTRICTED_LIST}.`
     }
     return ''
   }
   if (k === 'notes') {
-    return form.notes.trim().length > 160 ? 'Use 160 characters or fewer.' : ''
+    const v = form.notes.trim()
+    if (!v) return ''
+    if (v.length > 160) return 'Use 160 characters or fewer.'
+    if (CONTROL_RE.test(v) || URL_RE.test(v) || (v.match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 2) {
+      return 'Enter a valid referral code or note without URLs.'
+    }
+    return ''
   }
   if (k === 'consent') {
     return form.consent ? '' : 'Confirm eligibility and acceptance of the disclosures to continue.'
@@ -350,8 +376,6 @@ const resetForm = () => {
 
     <form
       v-else
-      :action="endpoint || undefined"
-      method="POST"
       novalidate
       aria-labelledby="signup-form-title"
       class="grid gap-7"
@@ -366,10 +390,6 @@ const resetForm = () => {
           Already registered? Log in
         </a>
       </div>
-
-      <input type="hidden" name="_form_key" :value="formKey" />
-      <input type="hidden" name="_form_name" :value="FORM_NAME" />
-      <input type="hidden" name="subject" :value="mailSubject" />
 
       <fieldset>
         <legend class="mb-3 text-sm font-medium text-fg">Select account tier</legend>

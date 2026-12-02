@@ -12,10 +12,25 @@ type TopicId = 'verification' | 'payments' | 'conditions' | 'platform' | 'genera
 type Field = 'name' | 'email' | 'phone' | 'message'
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const NAME_RE = /^[\p{L}][\p{L}\s'’.-]*$/u
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,24}$/
 const PHONE_RE = /^\+?[\d\s().-]{7,24}$/
 const CONTROL_RE = /[\p{C}]/u
+const MSG_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
+const REPEAT_RE = /(.)\1{4,}/u
 const MAX_MESSAGE = 2000
+
+const isValidEmail = (v: string) => {
+  if (v.length > 254 || CONTROL_RE.test(v) || !EMAIL_RE.test(v)) return false
+  const local = v.slice(0, v.indexOf('@'))
+  return local.length <= 64 && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
+}
+
+const isValidPhone = (v: string) => {
+  if (!PHONE_RE.test(v)) return false
+  const digits = v.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15 && !/^(\d)\1+$/.test(digits)
+}
 
 const TOPICS: { id: TopicId; label: string }[] = [
   { id: 'verification', label: 'Verification help' },
@@ -69,26 +84,30 @@ const validateField = (k: Field): string => {
     const v = form.name.trim()
     if (v.length < 2) return 'Enter your full name.'
     if (v.length > 100) return 'Use 100 characters or fewer.'
-    if (CONTROL_RE.test(v)) return 'Remove unsupported characters from your name.'
+    if (CONTROL_RE.test(v) || !NAME_RE.test(v) || (v.match(/\p{L}/gu)?.length ?? 0) < 2 || REPEAT_RE.test(v)) {
+      return 'Enter a valid full name using letters only.'
+    }
     return ''
   }
   if (k === 'email') {
     const v = form.email.trim()
     if (!v) return 'Enter your email address.'
-    if (v.length > 254 || !EMAIL_RE.test(v)) return 'Enter an email address in the format you@example.com.'
+    if (!isValidEmail(v)) return 'Enter an email address in the format you@example.com.'
     return ''
   }
   if (k === 'phone') {
     const v = form.phone.trim()
     if (!v) return ''
-    const digits = v.replace(/\D/g, '').length
-    if (!PHONE_RE.test(v) || digits < 7 || digits > 15) return 'Enter a valid phone number including country code.'
+    if (!isValidPhone(v)) return 'Enter a valid phone number including country code.'
     return ''
   }
   if (k === 'message') {
     const v = form.message.trim()
     if (v.length < 10) return 'Tell us a little more (at least 10 characters).'
     if (v.length > MAX_MESSAGE) return `Use ${MAX_MESSAGE} characters or fewer.`
+    if (MSG_CONTROL_RE.test(v) || (v.match(/\p{L}/gu)?.length ?? 0) < 3) {
+      return 'Enter a clear message with valid text.'
+    }
     return ''
   }
   return ''
@@ -257,8 +276,6 @@ const resetForm = () => {
 
     <form
       v-else
-      :action="endpoint || undefined"
-      method="POST"
       novalidate
       aria-labelledby="contact-form-heading"
       class="grid gap-6"
@@ -268,10 +285,6 @@ const resetForm = () => {
         <h3 id="contact-form-heading" class="text-xl font-semibold tracking-tight sm:text-2xl">Write to the support desk</h3>
         <p class="mt-1 text-sm text-muted">Fields marked <span class="text-accent-soft" aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
       </div>
-
-      <input type="hidden" name="_form_key" :value="formKey" />
-      <input type="hidden" name="_form_name" :value="FORM_NAME" />
-      <input type="hidden" name="subject" :value="mailSubject" />
 
       <fieldset>
         <legend class="mb-2.5 text-sm font-medium text-fg">Topic</legend>
